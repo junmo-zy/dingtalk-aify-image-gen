@@ -1,11 +1,10 @@
-// @ts-ignore: Use the field-only entry to avoid bundling CLI dependencies from the package root.
-import {
+const {
   AuthorizationType,
   FieldExecuteCode,
   FieldType,
   FormItemComponent,
   fieldDecoratorKit,
-} from 'dingtalk-docs-cool-app/dist-node/module/fields/index.js';
+}: typeof import('dingtalk-docs-cool-app') = require('dingtalk-docs-cool-app/dist-node/module/fields/index.js');
 import { existsSync, readFileSync } from 'fs';
 
 const { t } = fieldDecoratorKit;
@@ -42,7 +41,7 @@ type ModeConfig = {
 type InvokeResult = {
   index: number;
   urls: string[];
-  code: FieldExecuteCode;
+  code: number;
   message?: string;
   cost?: number;
   balance?: number;
@@ -232,7 +231,7 @@ async function runWithConcurrency<T>(tasks: Array<() => Promise<T>>, limit: numb
   return results;
 }
 
-function mapErrorCode(resp: any): FieldExecuteCode {
+function mapErrorCode(resp: any): number {
   if (resp?._fetchError) {
     const status = resp.error?.status;
     if (status === 401 || status === 403) return FieldExecuteCode.AuthorizationError;
