@@ -1,11 +1,10 @@
-const {
+import {
   AuthorizationType,
   FieldExecuteCode,
   FieldType,
   FormItemComponent,
   fieldDecoratorKit,
-}: typeof import('dingtalk-docs-cool-app') = require('dingtalk-docs-cool-app/dist-node/module/fields/index.js');
-import { existsSync, readFileSync } from 'fs';
+} from 'dingtalk-docs-cool-app/dist-node/module/fields/index.js';
 
 const { t } = fieldDecoratorKit;
 
@@ -72,50 +71,12 @@ fieldDecoratorKit.setDomainList([
   'alicdn.com',
   'myqcloud.com',
   'aiquickdraw.com',
-  '127.0.0.1',
+  'youke.xn--y7xa690gmna.cn',
   'aivip.link',
-] as any);
+]);
 
-const domainList = fieldDecoratorKit.getDomainList() as any[];
-domainList.push(
-  /(^|\.)dingtalk\.com$/i,
-  /(^|\.)dingtalkapps\.com$/i,
-  /(^|\.)alidocs\.com$/i,
-  /(^|\.)aliyuncs\.com$/i,
-  /(^|\.)alicdn\.com$/i,
-  /(^|\.)myqcloud\.com$/i,
-  /(^|\.)aiquickdraw\.com$/i,
-);
-
-function isLocalUrl(url: string): boolean {
-  const hostname = new URL(url).hostname;
-  return hostname === '127.0.0.1' || hostname === 'localhost' || hostname === '::1';
-}
-
-function getLocalAuthToken(): string | undefined {
-  try {
-    const configPath = `${process.cwd()}\\config.json`;
-    if (!existsSync(configPath)) return undefined;
-    const config = JSON.parse(readFileSync(configPath, 'utf-8'));
-    return typeof config.authorizations === 'string' ? config.authorizations : undefined;
-  } catch (e: any) {
-    console.error(`[localAuth] failed to read config.json: ${e?.message}`);
-    return undefined;
-  }
-}
-
-async function fetchWithLocalhostSupport(context: DingTalkContext, url: string, options: any, authId?: string): Promise<any> {
-  if (!isLocalUrl(url)) {
-    return context.fetch(url, options, authId);
-  }
-
-  const headers = { ...(options?.headers || {}) };
-  const token = authId ? getLocalAuthToken() : undefined;
-  if (token) headers.authorization = `Bearer ${token}`;
-
-  const localFetchPackage = 'node-fetch';
-  const localFetch = module.require(localFetchPackage);
-  return localFetch(url, { ...options, headers });
+async function fetchWithAuth(context: DingTalkContext, url: string, options: any, authId?: string): Promise<any> {
+  return context.fetch(url, options, authId);
 }
 
 function getSelectValue(value: any, fallback: string): string {
@@ -435,7 +396,7 @@ fieldDecoratorKit.setDecorator({
       const endpoint = getEndpoint(url);
       debugLog({ '===20.1 api request': { endpoint, method: init?.method || 'GET', authId } });
       try {
-        const res = await fetchWithLocalhostSupport(context, url, init, authId);
+        const res = await fetchWithAuth(context, url, init, authId);
         const resText = await res.text();
         const baseResponseLog = { endpoint, status: res.status, ok: res.ok, bodyLength: resText.length };
 
